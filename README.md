@@ -25,6 +25,7 @@ This library supports the following Winctrl devices:
 - **Winctrl PAP-3** (Boeing 737 Primary Autopilot Panel)
 - **Winctrl PDC-3N** (Left and Right configurations) - *control panel only, no display or LEDs on this device; buttons and ambient light sensors are supported*
 - **Winctrl AGP32** (Airbus A320) - *clock/chrono panel, not an EFIS/autopilot panel: no speed/heading/altitude/course displays, but has clock, chronometer and elapsed-time displays*
+- **Winctrl RMP32** (Airbus A320 Radio Management Panel) - Left, Right and Centre configurations - *two 6-digit 7-segment displays (ACTIVE and STBY/CRS), 14 indicator LEDs, 21 buttons including a dual-ring knob*
 
 Each device can be connected via USB and is automatically detected by the library. Use `CduFactory.FindLocalDevices()` to enumerate connected CDU devices or `FrontpanelFactory.FindLocalDevices()` to enumerate connected front panel devices.
 
@@ -50,7 +51,7 @@ https://github.com/landre-cerp/WwDevicesDotnet/blob/main/ICdu.cs
 
 ### Working with Front Panel Devices
 
-To instantiate a front panel device (FCU, PAP-3, PDC-3N, etc.) call the `FrontpanelFactory` static:
+To instantiate a front panel device (FCU, PAP-3, PDC-3N, AGP32, RMP32, etc.) call the `FrontpanelFactory` static:
 
 ```
 using(var frontpanel = FrontpanelFactory.ConnectLocal())
@@ -114,7 +115,38 @@ https://github.com/landre-cerp/WwDevicesDotnet/blob/main/IFrontpanelCapabilities
 Note that `Agp32Capabilities` reports `false` for every autopilot/EFIS-style property
 (it's a clock/chrono panel, not an EFIS/autopilot panel) but `true` for
 `HasClockDisplay`/`HasChronometerDisplay`/`HasElapsedTimeDisplay`, which describe
-what it actually displays.
+what it actually displays. `Rmp32Capabilities` likewise reports `false` for every
+autopilot/EFIS/clock property; its displays are driven through `Rmp32State`.
+
+
+### Radio Management Panel (RMP32)
+
+The RMP32 shows text on its two 7-segment displays through `Rmp32State`. A `.` lights
+the decimal point of the preceding digit; null or empty blanks the display. Digits,
+`-`, `_` and the letters `A B C D E F H L N O P R T U` can be shown, anything else is blank.
+
+```csharp
+using WwDevicesDotNet.Winctrl.Rmp32;
+
+using(var rmp = FrontpanelFactory.ConnectLocal())
+{
+    rmp.UpdateDisplay(new Rmp32State {
+        ActiveDisplay  = "122.800",
+        StandbyDisplay = "118.705",
+    });
+
+    var leds = new Rmp32Leds();
+    leds.Set(Rmp32Led.Sel, true);
+    leds.Set(Rmp32Led.Vhf1, true);
+    rmp.UpdateLeds(leds);
+
+    rmp.ControlActivated += (s, e) => { /* e.g. Control.Swap, Control.UpperRingRight */ };
+}
+```
+
+Each detent of the knob's rings raises a pulse on the matching `LowerRingLeft`/`LowerRingRight`
+or `UpperRingLeft`/`UpperRingRight` control. Protocol notes are in
+[Winctrl/Rmp32/README.md](Winctrl/Rmp32/README.md).
 
 
 
@@ -137,6 +169,20 @@ current content of `Screen` to the device.
 
 By default `RefreshDisplay` will not refresh the display if nothing has changed since
 the last update.
+
+
+
+### Screen Size
+
+The panels run a 24 column by 14 line grid by default (`DefaultScreenSize`), but this is
+not a hardware limit. `SetScreenSize(lines, columns)` moves a connected CDU to another
+grid - for example 25 columns for the C-130J's CNI. It rebuilds `Screen` and the
+compositor at the new size, clears the framebuffer and re-declares the grid to the device,
+with the text centred in the visible area for the column count in use.
+
+Call it before `UseFont`, since the font upload carries a text origin of its own. Whatever
+the screen held is lost. `Screen` and `Row` can also be constructed with explicit
+dimensions; `Screen` exposes them as `LineCount` and `ColumnCount`.
 
 
 
@@ -194,7 +240,9 @@ The CDU device will retain its state after your program stops driving it - I.E. 
 continue to show whatever you last wrote to the screen.
 
 There is a function called `Cleanup` that will clear the screen, turn off all of the LEDs
-and set the brightness levels to 0 (overridable).
+and set the brightness levels to 0 (overridable). `Cleanup` and `Reset` clear the whole
+640x480 framebuffer, not just the character grid, and `Reset` re-declares the grid so the
+device matches `Screen` again.
 
 
 ### Fonts
@@ -211,6 +259,15 @@ Examples of font files can be found in the resources folder:
 
 https://github.com/landre-cerp/WwDevicesDotnet/tree/main/Resources
 
+After a font has been sent, `GlyphPixelWidth` and `GlyphPixelHeight` report its glyph
+size (0 before any font is sent). The width is the step the device advances by between
+characters, so it tells you how many columns fit across the display.
+
+`MaxGlyphHeight` reports the tallest glyph that still lets a full screen fit the panel's
+visible area. The MCDU's aperture is shorter than the PFP family's, so 14 rows of 32px
+glyphs overflow the MCDU (max 31) while the PFPs have room to spare - pick the font per
+panel with this rather than assuming a height.
+
 
 
 ### Events
@@ -218,6 +275,11 @@ https://github.com/landre-cerp/WwDevicesDotnet/tree/main/Resources
 Besides the `KeyDown` and `KeyUp` events referenced elsewhere there is also the
 `Disconnected` event, which is raised when the library detects that the device has been
 disconnected.
+
+Input events are raised on the device's read thread. If one of your handlers throws, the
+library catches the exception so the device keeps reporting input, and raises
+`InputHandlerFailed` with the exception so you can log it. This event exists on both
+`ICdu` and `IFrontpanel`. Only a failed HID read is treated as a disconnection.
 
 
 
