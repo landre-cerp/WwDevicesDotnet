@@ -279,7 +279,8 @@ disconnected.
 Input events are raised on the device's read thread. If one of your handlers throws, the
 library catches the exception so the device keeps reporting input, and raises
 `InputHandlerFailed` with the exception so you can log it. This event exists on both
-`ICdu` and `IFrontpanel`. Only a failed HID read is treated as a disconnection.
+`ICdu` and `IFrontpanel`. Input-handler exceptions are not treated as HID read failures;
+`Disconnected` is raised when HidSharp's device-list notification shows the device is absent.
 
 
 
