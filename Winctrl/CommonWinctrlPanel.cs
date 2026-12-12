@@ -101,7 +101,8 @@ namespace WwDevicesDotNet.Winctrl
                 var normalised = Percent.Clamp(value);
                 if(normalised != BacklightBrightnessPercent) {
                     _BacklightBrightnessPercent = normalised;
-                    _IlluminationWriter.SendBacklightPercent(_BacklightBrightnessPercent);
+                    // Null once disposed: a render tick still in flight must not throw here.
+                    _IlluminationWriter?.SendBacklightPercent(_BacklightBrightnessPercent);
                 }
             }
         }
@@ -115,7 +116,7 @@ namespace WwDevicesDotNet.Winctrl
                 var normalised = Percent.Clamp(value);
                 if(normalised != LedBrightnessPercent) {
                     _LedBrightnessPercent = normalised;
-                    _IlluminationWriter.SendLedBrightnessPercent(_LedBrightnessPercent);
+                    _IlluminationWriter?.SendLedBrightnessPercent(_LedBrightnessPercent);
                 }
             }
         }
@@ -275,7 +276,12 @@ public void SetScreenSize(int lines, int columns)
                 HidSharp.DeviceList.Local.Changed -= HidSharpDeviceList_Changed;
 
                 _InputLoopCancellationTokenSource?.Cancel();
-                _InputLoopTask?.Wait(5000);
+                // Disposed from one of its own key handlers, the loop is the caller: waiting
+                // for it would only stall that handler for the whole timeout.
+                var inputLoop = _InputLoopTask;
+                if(inputLoop != null && Task.CurrentId != inputLoop.Id) {
+                    inputLoop.Wait(5000);
+                }
                 _InputLoopTask = null;
                 _KeyboardReader = null;
 
@@ -480,12 +486,34 @@ public void SetScreenSize(int lines, int columns)
             _UsbWriter?.LockForOutput(() => SendStructuredCommands(stream));
         }
 
+        /// <inheritdoc/>
+        public event EventHandler<InputHandlerFailedEventArgs> InputHandlerFailed;
+
+        /// <summary>
+        /// Runs an event raise on the input thread, reporting an exception through
+        /// <see cref="InputHandlerFailed"/> instead of letting it end the report being
+        /// processed - which used to drop every other key in it, silently.
+        /// </summary>
+        /// <param name="raise"></param>
+        protected void RaiseSafely(Action raise)
+        {
+            try {
+                raise();
+            } catch(Exception ex) {
+                try {
+                    InputHandlerFailed?.Invoke(this, new InputHandlerFailedEventArgs(ex));
+                } catch {
+                    // The error handler failed too. There is nobody left to tell.
+                }
+            }
+        }
+
         protected virtual void ProcessKeyboardEvent(Key key, bool pressed)
         {
             if(pressed) {
-                OnKeyDown(() => new KeyEventArgs(key, pressed));
+                RaiseSafely(() => OnKeyDown(() => new KeyEventArgs(key, pressed)));
             } else {
-                OnKeyUp(() => new KeyEventArgs(key, pressed));
+                RaiseSafely(() => OnKeyUp(() => new KeyEventArgs(key, pressed)));
             }
         }
 
@@ -504,13 +532,13 @@ public void SetScreenSize(int lines, int columns)
             ApplyAutoBrightness();
 
             if(left != LeftAmbientLightNative) {
-                OnLeftAmbientLightChanged();
+                RaiseSafely(OnLeftAmbientLightChanged);
             }
             if(right != RightAmbientLightNative) {
-                OnRightAmbientLightChanged();
+                RaiseSafely(OnRightAmbientLightChanged);
             }
             if(avg != AmbientLightPercent) {
-                OnAmbientLightChanged();
+                RaiseSafely(OnAmbientLightChanged);
             }
         }
 

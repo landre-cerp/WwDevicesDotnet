@@ -145,7 +145,7 @@ namespace WwDevicesDotNet.Winctrl.Agp32
                     RightAxisLightRaw = rightRaw;
                     AxisLightValue = fusedValue;
 
-                    AxisLightChanged?.Invoke(this, new Agp32AxisLightChangedEventArgs(AxisLightValue, LeftAxisLightRaw, RightAxisLightRaw));
+                    RaiseSafely(() => AxisLightChanged?.Invoke(this, new Agp32AxisLightChangedEventArgs(AxisLightValue, LeftAxisLightRaw, RightAxisLightRaw)));
                 }
             }
 

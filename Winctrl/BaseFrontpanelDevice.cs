@@ -164,22 +164,57 @@ namespace WwDevicesDotNet.Winctrl
             _HidStream.ReadTimeout = 1000;
 
             while(!cancellationToken.IsCancellationRequested) {
+                var stream = _HidStream;
+                if(stream == null) {
+                    break;
+                }
+
+                int bytesRead;
                 try {
-                    if(_HidStream != null && _HidStream.CanRead) {
-                        var bytesRead = _HidStream.Read(readBuffer, 0, readBuffer.Length);
-                        if(bytesRead > 0 && readBuffer[0] == 0x01) {
-                            var reportData = new byte[bytesRead];
-                            Array.Copy(readBuffer, reportData, bytesRead);
-                            InputReportReceived?.Invoke(this, new FrontpanelInputReportEventArgs(reportData));
-                            ProcessReport(reportData, bytesRead);
-                        }
+                    if(!stream.CanRead) {
+                        break;
                     }
+                    bytesRead = stream.Read(readBuffer, 0, readBuffer.Length);
                 } catch(TimeoutException) {
                     // Expected when no data available - Read() blocks until data or timeout
+                    continue;
                 } catch(ObjectDisposedException) {
                     break;
                 } catch(System.IO.IOException) {
                     break;
+                }
+
+                if(bytesRead > 0 && readBuffer[0] == 0x01) {
+                    var reportData = new byte[bytesRead];
+                    Array.Copy(readBuffer, reportData, bytesRead);
+
+                    // Only the read above tells a dead device. Whatever is thrown from here on
+                    // comes from the application's handlers (or a subclass raising its own
+                    // events), and must not stop the panel reporting input - an IOException
+                    // thrown by a handler that writes to another device included.
+                    RaiseSafely(() => InputReportReceived?.Invoke(this, new FrontpanelInputReportEventArgs(reportData)));
+                    RaiseSafely(() => ProcessReport(reportData, bytesRead));
+                }
+            }
+        }
+
+        /// <inheritdoc/>
+        public event EventHandler<InputHandlerFailedEventArgs> InputHandlerFailed;
+
+        /// <summary>
+        /// Runs an event raise on the input thread, reporting an exception through
+        /// <see cref="InputHandlerFailed"/> instead of letting it end the input loop.
+        /// </summary>
+        /// <param name="raise"></param>
+        protected void RaiseSafely(Action raise)
+        {
+            try {
+                raise();
+            } catch(Exception ex) {
+                try {
+                    InputHandlerFailed?.Invoke(this, new InputHandlerFailedEventArgs(ex));
+                } catch {
+                    // The error handler failed too. There is nobody left to tell.
                 }
             }
         }
@@ -209,11 +244,15 @@ namespace WwDevicesDotNet.Winctrl
                             var control = GetControl(i, mask);
                             
                             if(control.HasValue) {
+                                // Raised one at a time, so that a handler failing on one
+                                // control neither hides the others in the same report nor
+                                // keeps the report below from being recorded (which would
+                                // raise the same changes again on the next one).
                                 var controlId = control.Value.ToString();
                                 if(pressed) {
-                                    ControlActivated?.Invoke(this, new FrontpanelEventArgs(controlId, data));
+                                    RaiseSafely(() => ControlActivated?.Invoke(this, new FrontpanelEventArgs(controlId, data)));
                                 } else {
-                                    ControlDeactivated?.Invoke(this, new FrontpanelEventArgs(controlId, data));
+                                    RaiseSafely(() => ControlDeactivated?.Invoke(this, new FrontpanelEventArgs(controlId, data)));
                                 }
                             }
                         }
@@ -294,7 +333,13 @@ namespace WwDevicesDotNet.Winctrl
                 DeviceList.Local.Changed -= HidSharpDeviceList_Changed;
 
                 _InputLoopCancellationTokenSource?.Cancel();
-                _InputLoopTask?.Wait(5000);
+                // Disposed from one of its own input handlers, the loop is the caller: waiting
+                // for it would only stall that handler for the whole timeout. The cancellation
+                // above ends it once the handler returns.
+                var inputLoop = _InputLoopTask;
+                if(inputLoop != null && Task.CurrentId != inputLoop.Id) {
+                    inputLoop.Wait(5000);
+                }
                 _InputLoopTask = null;
 
                 var hidStream = _HidStream;
