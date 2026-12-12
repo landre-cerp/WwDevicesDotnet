@@ -264,10 +264,11 @@ After a font has been sent, `GlyphPixelWidth` and `GlyphPixelHeight` report its 
 size (0 before any font is sent). The width is the step the device advances by between
 characters, so it tells you how many columns fit across the display.
 
-`MaxGlyphHeight` reports the tallest glyph that still lets a full screen fit the panel's
-visible area. The MCDU's aperture is shorter than the PFP family's, so 14 rows of 32px
-glyphs overflow the MCDU (max 31) while the PFPs have room to spare - pick the font per
-panel with this rather than assuming a height.
+`MaxGlyphHeight` reports the tallest glyph that fits the panel's visible area with
+the default 14-row grid. It does not change after `SetScreenSize`, so custom row
+counts need a separate height check. The MCDU's aperture is shorter than the PFP
+family's, so 14 rows of 32px glyphs overflow the MCDU (max 31) while the PFPs have
+room to spare.
 
 
 
