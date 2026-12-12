@@ -42,8 +42,11 @@ namespace WwDevicesDotNet.Winctrl
                || digest.Item2 != _PreviousInputReportDigest.Item2
                || digest.Item3 != _PreviousInputReportDigest.Item3
             ) {
-                try {
-                    foreach(Key key in Enum.GetValues(typeof(Key))) {
+                // The key action reports handler exceptions itself (see
+                // CommonWinctrlPanel.RaiseSafely). This catch is per key so that, should one
+                // still escape, it costs that key alone and not the rest of the report.
+                foreach(Key key in Enum.GetValues(typeof(Key))) {
+                    try {
                         (var flag, var offset) = _KeyToFlagOffsetCallback(key);
                         if(flag != 0) {
                             var pressed = _InputReport_Current.IsKeyPressed(flag, offset);
@@ -52,9 +55,9 @@ namespace WwDevicesDotNet.Winctrl
                                 _KeyPressAction(key, pressed);
                             }
                         }
+                    } catch {
+                        ;
                     }
-                } catch {
-                    // Swallow exceptions for now - ultimately we want the events raised on a different thread
                 }
 
                 var previousAmbient = _InputReport_Previous.AmbientLightSensorValues();

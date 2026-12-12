@@ -18,6 +18,9 @@
         <PackageLicenseExpression>BSD-3-Clause</PackageLicenseExpression>
         <Version>1.0.0</Version>
         <IsPackable>true</IsPackable>
+        <!-- tools/ holds standalone probe projects with their own bin/obj. Globbed into the
+             library, their generated AssemblyInfo files duplicate its own (CS0579). -->
+        <DefaultItemExcludes>$(DefaultItemExcludes);tools/**</DefaultItemExcludes>
     </PropertyGroup>
 
     <ItemGroup>

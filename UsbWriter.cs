@@ -65,29 +65,5 @@ namespace WwDevicesDotNet
             var bytes = packet.ToByteArray();
             SendPacket(bytes);
         }
-
-        /// <summary>
-        /// As per <see cref="SendStringPacket"/> but this pads the <paramref name="packet"/>
-        /// out with zeros until it reaches <paramref name="packetSize"/>.
-        /// </summary>
-        /// <param name="packetSize"></param>
-        /// <param name="packet"></param>
-        /// <exception cref="InvalidOperationException"></exception>
-        public void SendStringPacket(int packetSize, string packet)
-        {
-            if(packet.Length % 2 != 0) {
-                throw new InvalidOperationException($"{packet} is not an even length");
-            }
-            if(packet.Length == packetSize * 2) {
-                SendStringPacket(packet);
-            } else {
-                var buffer = new StringBuilder(packet);
-                buffer.Append(packet);
-                while(buffer.Length < packet.Length) {
-                    buffer.Append("00");
-                }
-                SendStringPacket(buffer.ToString());
-            }
-        }
     }
 }

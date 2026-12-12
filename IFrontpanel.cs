@@ -47,6 +47,12 @@ namespace WwDevicesDotNet
         event EventHandler<FrontpanelInputReportEventArgs> InputReportReceived;
 
         /// <summary>
+        /// Raised on the input thread when a handler of one of this device's input events
+        /// threw. The exception is caught so that the device keeps reporting input.
+        /// </summary>
+        event EventHandler<InputHandlerFailedEventArgs> InputHandlerFailed;
+
+        /// <summary>
         /// Updates the display(s) on the frontpanel.
         /// </summary>
         /// <param name="state">The state to display.</param>

@@ -214,6 +214,13 @@ namespace WwDevicesDotNet
         event EventHandler AmbientLightChanged;
 
         /// <summary>
+        /// Raised on the input thread when a handler of one of this device's input events
+        /// (a key, an ambient light change) threw. The exception is caught so that the
+        /// device keeps reporting input.
+        /// </summary>
+        event EventHandler<InputHandlerFailedEventArgs> InputHandlerFailed;
+
+        /// <summary>
         /// Raised when the USB device has been disconnected.
         /// </summary>
         event EventHandler Disconnected;

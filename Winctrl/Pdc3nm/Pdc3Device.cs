@@ -102,7 +102,7 @@ namespace WwDevicesDotNet.Winctrl.Pdc3nm
 
                     // Raise events
                     if(percentChanged) {
-                        AmbientLightChanged?.Invoke(this, EventArgs.Empty);
+                        RaiseSafely(() => AmbientLightChanged?.Invoke(this, EventArgs.Empty));
                     }
                 }
             }
