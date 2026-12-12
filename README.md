@@ -126,9 +126,10 @@ the decimal point of the preceding digit; null or empty blanks the display. Digi
 `-`, `_` and the letters `A B C D E F H L N O P R T U` can be shown, anything else is blank.
 
 ```csharp
+using WwDevicesDotNet;
 using WwDevicesDotNet.Winctrl.Rmp32;
 
-using(var rmp = FrontpanelFactory.ConnectLocal())
+using(var rmp = FrontpanelFactory.ConnectLocal(device: Device.WinctrlRmp32))
 {
     rmp.UpdateDisplay(new Rmp32State {
         ActiveDisplay  = "122.800",
