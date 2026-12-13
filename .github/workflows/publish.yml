@@ -13,6 +13,9 @@ on:
 jobs:
   publish:
     runs-on: windows-latest
+    permissions:
+      id-token: write   # required for NuGet Trusted Publishing (OIDC)
+      contents: read
 
     steps:
     - uses: actions/checkout@v6
@@ -50,6 +53,12 @@ jobs:
         Write-Host "Artifacts contents:"
         Get-ChildItem -Path ./artifacts -Recurse -Force | Format-Table FullName, Length
 
+    - name: NuGet login (Trusted Publishing)
+      uses: NuGet/login@v1
+      id: nuget-login
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
     - name: Push to NuGet.org
       shell: pwsh
       run: |
@@ -63,7 +72,7 @@ jobs:
           }
           throw "No .nupkg produced in ./artifacts. Files found:`n$filesDescription"
         }
-        dotnet nuget push $pkg.FullName --api-key "${{ secrets.NUGET_API_KEY }}" --source "https://api.nuget.org/v3/index.json" --skip-duplicate
+        dotnet nuget push $pkg.FullName --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source "https://api.nuget.org/v3/index.json" --skip-duplicate
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v7
