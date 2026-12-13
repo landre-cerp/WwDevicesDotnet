@@ -141,7 +141,11 @@ using(var rmp = FrontpanelFactory.ConnectLocal(device: Device.WinctrlRmp32))
     leds.Set(Rmp32Led.Vhf1, true);
     rmp.UpdateLeds(leds);
 
-    rmp.ControlActivated += (s, e) => { /* e.g. Control.Swap, Control.UpperRingRight */ };
+    // e.g. Control.Swap, Control.UpperRingRight
+    rmp.ControlActivated += (s, e) => Console.WriteLine(e.ControlId);
+
+    Console.WriteLine("Turn the knob or press a key, Enter to exit.");
+    Console.ReadLine();
 }
 ```
 
@@ -180,6 +184,11 @@ not a hardware limit. `SetScreenSize(lines, columns)` moves a connected CDU to a
 grid - for example 25 columns for the C-130J's CNI. It rebuilds `Screen` and the
 compositor at the new size, clears the framebuffer and re-declares the grid to the device,
 with the text centred in the visible area for the column count in use.
+
+Resizing changes the grid, not the glyphs: they keep their advance (23 pixels by default),
+so the text is only centred while the grid fits the 584-pixel aperture. A wider grid starts
+at the left edge and clips on the right - 25 columns fit, 26 (598 pixels) do not unless a
+narrower font is loaded.
 
 Call it before `UseFont`, since the font upload carries a text origin of its own. Whatever
 the screen held is lost. `Screen` and `Row` can also be constructed with explicit

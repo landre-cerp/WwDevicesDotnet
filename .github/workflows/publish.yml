@@ -10,12 +10,14 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 jobs:
-  publish:
+  build:
     runs-on: windows-latest
-    permissions:
-      id-token: write   # required for NuGet Trusted Publishing (OIDC)
-      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
     - uses: actions/checkout@v6
@@ -25,18 +27,21 @@ jobs:
       with:
         dotnet-version: '6.0.x'
 
-    - name: Set version from release tag
-      if: github.event_name == 'release'
+    # Inputs reach the script through env vars, never by ${{ }} interpolation,
+    # and must look like a NuGet version before anything uses them.
+    - name: Resolve and validate version
+      id: version
       shell: pwsh
+      env:
+        RELEASE_TAG: ${{ github.event.release.tag_name }}
+        INPUT_VERSION: ${{ github.event.inputs.version }}
       run: |
-        $version = "${{ github.event.release.tag_name }}" -replace '^v', ''
-        echo "PACKAGE_VERSION=$version" >> $env:GITHUB_ENV
-
-    - name: Set version from manual input
-      if: github.event_name == 'workflow_dispatch'
-      shell: pwsh
-      run: |
-        echo "PACKAGE_VERSION=${{ github.event.inputs.version }}" >> $env:GITHUB_ENV
+        $version = if ($env:GITHUB_EVENT_NAME -eq 'release') { $env:RELEASE_TAG -replace '^v', '' } else { $env:INPUT_VERSION }
+        if ($version -notmatch '^\d+\.\d+\.\d+(\.\d+)?(-[0-9A-Za-z.-]+)?$') {
+          throw "Invalid package version: '$version'"
+        }
+        "PACKAGE_VERSION=$version" >> $env:GITHUB_ENV
+        "version=$version" >> $env:GITHUB_OUTPUT
 
     - name: Restore dependencies
       run: dotnet restore WW-Devices-Dotnet.csproj
@@ -53,6 +58,27 @@ jobs:
         Write-Host "Artifacts contents:"
         Get-ChildItem -Path ./artifacts -Recurse -Force | Format-Table FullName, Length
 
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: nuget-package-${{ env.PACKAGE_VERSION }}
+        path: ./artifacts/*.nupkg
+        if-no-files-found: error
+
+  # Only this job can request an OIDC token; it runs no repository code.
+  publish:
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      id-token: write   # required for NuGet Trusted Publishing (OIDC)
+
+    steps:
+    - name: Download package
+      uses: actions/download-artifact@v8
+      with:
+        name: nuget-package-${{ needs.build.outputs.version }}
+        path: ./artifacts
+
     - name: NuGet login (Trusted Publishing)
       uses: NuGet/login@v1
       id: nuget-login
@@ -61,21 +87,9 @@ jobs:
 
     - name: Push to NuGet.org
       shell: pwsh
+      env:
+        NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
       run: |
         $pkg = Get-ChildItem ./artifacts -Filter *.nupkg | Select-Object -First 1
-        if (-not $pkg) {
-          $artifactFiles = Get-ChildItem ./artifacts -Recurse -Force | Select-Object -ExpandProperty FullName
-          if (-not $artifactFiles) {
-            $filesDescription = "<no files found in ./artifacts>"
-          } else {
-            $filesDescription = $artifactFiles -join [Environment]::NewLine
-          }
-          throw "No .nupkg produced in ./artifacts. Files found:`n$filesDescription"
-        }
-        dotnet nuget push $pkg.FullName --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source "https://api.nuget.org/v3/index.json" --skip-duplicate
-
-    - name: Upload artifacts
-      uses: actions/upload-artifact@v7
-      with:
-        name: nuget-package-${{ env.PACKAGE_VERSION }}
-        path: ./artifacts/*.nupkg
+        if (-not $pkg) { throw "No .nupkg found in ./artifacts" }
+        dotnet nuget push $pkg.FullName --api-key $env:NUGET_API_KEY --source "https://api.nuget.org/v3/index.json" --skip-duplicate
