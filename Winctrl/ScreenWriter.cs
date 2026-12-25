@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 using System;
+using System.Diagnostics;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,7 +16,11 @@ namespace WwDevicesDotNet.Winctrl
     {
         private UsbWriter _UsbWriter;
         private DisplayBuffer _DisplayBuffer;
-        private readonly int _ProcessingPauseMilliseconds = 40;
+        // Measured on an MCDU: the panel draws about 18.6 screens a second, whatever the number
+        // of packets in each. Above that its queue fills up, packets are lost without any write
+        // error, and the F2 path can stop drawing until the panel is unplugged.
+        private const int _MinimumScreenIntervalMilliseconds = 65;
+        private readonly Stopwatch _ScreenTimer = new Stopwatch();
         private readonly byte[] _DisplayPacket = new byte[64];
         private readonly char[] _DisplayCharacterBuffer = new char[1];
         private int _DisplayPacketOffset = 0;
@@ -59,6 +64,7 @@ namespace WwDevicesDotNet.Winctrl
                         Task.Run(() => UpdatingDeviceCallback?.Invoke(args));
                     }
 
+                    _ScreenTimer.Restart();
                     InitialiseDisplayPacket();
                     for(var rowIdx = 0;rowIdx < _DisplayBuffer.CountRows;++rowIdx) {
                         for(var cellIdx = 0;cellIdx < _DisplayBuffer.CountCells;++cellIdx) {
@@ -72,11 +78,11 @@ namespace WwDevicesDotNet.Winctrl
                     }
                     PadAndSendDisplayPacket();
 
-                    if(_ProcessingPauseMilliseconds > 0) {
-                        // If we send packets too quickly then the device can freak out.
-                        // This forces a pause so that a set of very fast updates won't
-                        // corrupt the display.
-                        Thread.Sleep(_ProcessingPauseMilliseconds);
+                    // Counted from the start of the screen, so that this rate is never exceeded,
+                    // even when the packets go out quickly or the system timer is precise.
+                    long remaining;
+                    while((remaining = _MinimumScreenIntervalMilliseconds - _ScreenTimer.ElapsedMilliseconds) > 0) {
+                        Thread.Sleep((int)remaining);
                     }
                 }
             });
