@@ -41,6 +41,7 @@ namespace WwDevicesDotNet.Winctrl.Rmp32
         const int ActiveOffset = 10;
         const int DigitCount = 6;
         const int FirstChunkLength = 56;
+        const ushort MaxSequenceNumber = 255;
 
         // Serializes everything that touches the F0 stream: a framebuffer write is two reports
         // that must reach the panel back to back, and the sequence number is shared state.
@@ -247,11 +248,10 @@ namespace WwDevicesDotNet.Winctrl.Rmp32
 
         byte[] BuildReport(List<byte> chunk)
         {
-            _SequenceNumber++;
-            if (_SequenceNumber == 0)
-            {
-                _SequenceNumber = 1;
-            }
+            // Back to 1 after 255, as on the PAP-3. The number is two bytes on the wire, but 512
+            // makes the report start with F0 02, like the stream reset: the display then ignores
+            // everything that follows (checked on the hardware, the LEDs keep working).
+            _SequenceNumber = _SequenceNumber >= MaxSequenceNumber ? (ushort)1 : (ushort)(_SequenceNumber + 1);
 
             var packet = new byte[64];
             packet[0] = 0xF0;
