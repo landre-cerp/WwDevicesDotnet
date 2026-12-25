@@ -41,6 +41,8 @@ Bytes 0-3 and 16-39 must stay 0: a frame with 0xFF in either group is ignored by
 the panel (tested on an RMP L).
 The write message is 57 bytes, so its last byte spills into the next report
 ahead of the commit message.
+The report number goes from 1 to 255 and back to 1. Counting on to 512 freezes the
+display: that report starts with `F0 02`, like the stream reset (tested on an RMP L).
 
 ## Capabilities
 
