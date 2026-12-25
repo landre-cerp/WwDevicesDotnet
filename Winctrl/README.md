@@ -290,7 +290,8 @@ features:
 
 The whole sequence is bracketed by `clearFeatureInfo` before, and
 `setCompositeIndexBytes` + `buildFormatTable` after. That is exactly what
-`InitialiseBasicFontsAndColours` sends: 31 sub-commands across 17 packets.
+`InitialiseFormatTable` sends: 31 sub-commands across 17 packets, built from
+the screen's own dimensions (byte-identical to the original capture at 24x14).
 Removing any of it leaves the device without a table to index into, which is
 why colours alone were never enough.
 

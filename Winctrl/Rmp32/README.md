@@ -43,3 +43,20 @@ The write message is 57 bytes, so its last byte spills into the next report
 ahead of the commit message.
 The report number goes from 1 to 255 and back to 1. Counting on to 512 freezes the
 display: that report starts with `F0 02`, like the stream reset (tested on an RMP L).
+
+## Capabilities
+
+`Rmp32Capabilities` reports `false` for every autopilot/EFIS/clock flag.
+`SupportsAlphanumericDisplay` is `true`: besides digits, `-`, `_` and the letters
+`A B C D E F H L N O P R T U` have a 7-segment glyph (see `Rmp32Device.Glyph`).
+
+## Implementation
+
+- `Rmp32Device.cs` - Device driver (inherits from `BaseFrontpanelDevice<Control>`).
+  `UpdateDisplayRaw` and `SendIllumination` send raw frames for protocol exploration.
+- `Rmp32State.cs` - `ActiveDisplay` / `StandbyDisplay` text; a `.` lights the decimal
+  point of the preceding digit
+- `Rmp32Leds.cs` - `Rmp32Led` (IND1-IND14 type codes) and the `Rmp32Leds` state model
+- `Control.cs` - Buttons, in SimAppPro button order
+- `ControlMap.cs` - Input report mapping (button N = bit N-1 from byte 1)
+- `Rmp32Capabilities.cs` - Capability flags
