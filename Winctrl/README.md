@@ -139,6 +139,13 @@ F2 <remainder of cell sequence><cell sequence> etc.
 
 The last F2 packet is padded with zeros to 64 bytes before sending.
 
+Do not send screens too quickly. An MCDU draws about 18.6 screens a second, whatever
+the number of packets in each. Above that they queue up, then packets are lost with no
+write error. After a few seconds at full USB speed (about 62 screens a second) an MCDU
+stopped drawing F2 data altogether, while its keys and the F0 commands kept working.
+Only unplugging it brought it back. The library leaves at least 65 ms between the
+starts of two screens.
+
 
 
 ### Cell Sequence
