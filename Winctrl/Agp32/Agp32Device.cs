@@ -66,6 +66,8 @@ namespace WwDevicesDotNet.Winctrl.Agp32
         const int RightAxisLightSensorOffset = 19;
         const uint AxisLightSensorMax = 4095;
 
+        const ushort MaxSequenceNumber = 255;
+
         ushort _SequenceNumber;
         readonly Stopwatch _Uptime = Stopwatch.StartNew();
 
@@ -315,11 +317,10 @@ namespace WwDevicesDotNet.Winctrl.Agp32
         /// </summary>
         byte[] BuildReport(byte command, uint timestamp, uint[] framebuffer)
         {
-            _SequenceNumber++;
-            if (_SequenceNumber == 0)
-            {
-                _SequenceNumber = 1;
-            }
+            // Back to 1 after 255, as on the RMP32. The number is two bytes on the wire, but 512
+            // makes the report start with F0 02, like the stream reset: the display then ignores
+            // everything that follows (checked on the hardware).
+            _SequenceNumber = _SequenceNumber >= MaxSequenceNumber ? (ushort)1 : (ushort)(_SequenceNumber + 1);
 
             var packet = new byte[64];
             packet[0] = 0xF0;
