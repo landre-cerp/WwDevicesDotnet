@@ -36,6 +36,9 @@ F0 [SQ hi] [SQ lo] [chunkLen] [chunk bytes ...]
 F0 02 <all zeros>                                = stream reset / init
 ```
 
+The report number goes from 1 to 255 and back to 1. Counting on to 512 freezes the
+display: that report starts with `F0 02`, like the stream reset (tested on an AGP32).
+
 Messages inside the stream:
 
 ```
