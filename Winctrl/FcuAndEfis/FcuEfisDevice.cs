@@ -354,14 +354,20 @@ namespace WwDevicesDotNet.Winctrl.FcuAndEfis
             if(state.VerticalSpeed.HasValue) {
                 var vs = state.VerticalSpeed.Value;
                 var absVs = Math.Abs(vs);
-                absVs = Math.Min(9999, absVs);
                 
-                var v = DataFromStringSwapped(4, absVs);
+                // FPA uses the first two digits only, with the decimal point between them
+                var v = state.VsIsFpa
+                    ? EncodeAlphanumericSwapped($"{Math.Min(99, absVs):D2}  ")
+                    : DataFromStringSwapped(4, Math.Min(9999, absVs));
                 buffer[0x25] |= v[4];  // v[4] - shares with a[0]
                 buffer[0x26] |= v[3];  // v[3]
                 buffer[0x27] |= v[2];  // v[2]
                 buffer[0x28] |= v[1];  // v[1]
                 buffer[0x29] |= v[0];  // v[0]
+                
+                if(state.VsIsFpa) {
+                    buffer[0x26] |= 0x10;  // Decimal point after the first digit (e.g., 2.5)
+                }
                 
                 // Always show horizontal bar (this is the base minus sign)
                 buffer[0x25] |= 0x10;  // vs_horz - horizontal bar always on

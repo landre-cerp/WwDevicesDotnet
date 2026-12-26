@@ -257,7 +257,7 @@ ALT D1         ALT D2         ALT D3         ALT D4         ALT D5
 
 OFFSET=25/26   OFFSET=26/27   OFFSET=27/28   OFFSET=28/29
 V/S D1         V/S D2         V/S D3         V/S D4
-10 = MINUS                    10 = PIPE      10 = ALT DOT
+10 = MINUS     10 = FPA DOT   10 = PIPE      10 = ALT DOT
 
     -08-             -08-           -08-           -08-
   80    04         80    04       80    04       80    04

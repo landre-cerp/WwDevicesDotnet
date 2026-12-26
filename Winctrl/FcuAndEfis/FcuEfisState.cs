@@ -11,6 +11,12 @@ namespace WwDevicesDotNet.Winctrl.FcuAndEfis
         public int? Speed { get; set; }
         public int? Heading { get; set; }
         public int? Altitude { get; set; }
+
+        /// <summary>
+        /// Vertical speed in feet per minute, or the flight path angle in tenths of a degree when
+        /// <see cref="VsIsFpa"/> is set. For example, -6.8 degrees is sent as -68. The window holds
+        /// one digit before the decimal point, so angles stop at 9.9.
+        /// </summary>
         public int? VerticalSpeed { get; set; }
 
         public bool SpeedIsMach { get; set; } = false;
