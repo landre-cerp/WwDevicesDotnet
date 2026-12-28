@@ -26,6 +26,7 @@ This library supports the following Winctrl devices:
 - **Winctrl PDC-3N** (Left and Right configurations) - *control panel only, no display or LEDs on this device; buttons and ambient light sensors are supported*
 - **Winctrl AGP32** (Airbus A320) - *clock/chrono panel, not an EFIS/autopilot panel: no speed/heading/altitude/course displays, but has clock, chronometer and elapsed-time displays*
 - **Winctrl RMP32** (Airbus A320 Radio Management Panel) - Left, Right and Centre configurations - *two 6-digit 7-segment displays (ACTIVE and STBY/CRS), 14 indicator LEDs, 21 buttons including a dual-ring knob*
+- **Winctrl CarrierAce UFC 2 + HUD** (F/A-18C Up Front Controller) - *scratchpad, five option windows and two COMM channels, no indicator LEDs; not yet tested on hardware with this library, and only six keys are named*
 
 Each device can be connected via USB and is automatically detected by the library. Use `CduFactory.FindLocalDevices()` to enumerate connected CDU devices or `FrontpanelFactory.FindLocalDevices()` to enumerate connected front panel devices.
 
@@ -51,7 +52,7 @@ https://github.com/landre-cerp/WwDevicesDotnet/blob/main/ICdu.cs
 
 ### Working with Front Panel Devices
 
-To instantiate a front panel device (FCU, PAP-3, PDC-3N, AGP32, RMP32, etc.) call the `FrontpanelFactory` static:
+To instantiate a front panel device (FCU, PAP-3, PDC-3N, AGP32, RMP32, UFC 2, etc.) call the `FrontpanelFactory` static:
 
 ```
 using(var frontpanel = FrontpanelFactory.ConnectLocal())
@@ -152,6 +153,36 @@ using(var rmp = FrontpanelFactory.ConnectLocal(device: Device.WinctrlRmp32))
 Each detent of the knob's rings raises a pulse on the matching `LowerRingLeft`/`LowerRingRight`
 or `UpperRingLeft`/`UpperRingRight` control. Protocol notes are in
 [Winctrl/Rmp32/README.md](Winctrl/Rmp32/README.md).
+
+
+### Up Front Controller (UFC 2)
+
+`Ufc2State` has one property per field of the F/A-18C's UFC, and takes the texts DCS-BIOS
+sends as they are. The cues are booleans: true when DCS-BIOS sends `:`.
+
+```csharp
+using WwDevicesDotNet;
+using WwDevicesDotNet.Winctrl.Ufc2;
+
+using(var ufc = FrontpanelFactory.ConnectLocal(device: Device.WinctrlUfc2))
+{
+    ufc.Reset();
+    ufc.UpdateDisplay(new Ufc2State {
+        ScratchpadNumber = "305.000",
+        Option1 = "GRCV", Option1Cued = true,
+        Option2 = "SQCH",
+        Comm1 = "12",
+        Comm2 = "G",
+    });
+
+    // Control.Ap, Control.Iff... or Control.Button1 for a key not identified yet
+    ufc.ControlActivated += (s, e) => Console.WriteLine(e.ControlId);
+
+    Console.ReadLine();
+}
+```
+
+Protocol notes are in [Winctrl/Ufc2/README.md](Winctrl/Ufc2/README.md).
 
 
 

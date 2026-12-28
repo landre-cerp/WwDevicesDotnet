@@ -30,5 +30,7 @@ namespace WwDevicesDotNet
         Agp32,
 
         Rmp32,
+
+        FA18Ufc,
     }
 }
