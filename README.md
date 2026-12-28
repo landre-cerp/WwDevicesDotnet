@@ -26,6 +26,7 @@ This library supports the following Winctrl devices:
 - **Winctrl PDC-3N** (Left and Right configurations) - *control panel only, no display or LEDs on this device; buttons and ambient light sensors are supported*
 - **Winctrl AGP32** (Airbus A320) - *clock/chrono panel, not an EFIS/autopilot panel: no speed/heading/altitude/course displays, but has clock, chronometer and elapsed-time displays*
 - **Winctrl RMP32** (Airbus A320 Radio Management Panel) - Left, Right and Centre configurations - *two 6-digit 7-segment displays (ACTIVE and STBY/CRS), 14 indicator LEDs, 21 buttons including a dual-ring knob*
+- **Winctrl ViperAce ICP** (F-16C Integrated Control Panel) - *DED of five lines of 24 characters, no indicator LEDs; not yet tested on hardware with this library, and only six keys are named*
 
 Each device can be connected via USB and is automatically detected by the library. Use `CduFactory.FindLocalDevices()` to enumerate connected CDU devices or `FrontpanelFactory.FindLocalDevices()` to enumerate connected front panel devices.
 
@@ -51,7 +52,7 @@ https://github.com/landre-cerp/WwDevicesDotnet/blob/main/ICdu.cs
 
 ### Working with Front Panel Devices
 
-To instantiate a front panel device (FCU, PAP-3, PDC-3N, AGP32, RMP32, etc.) call the `FrontpanelFactory` static:
+To instantiate a front panel device (FCU, PAP-3, PDC-3N, AGP32, RMP32, ICP, etc.) call the `FrontpanelFactory` static:
 
 ```
 using(var frontpanel = FrontpanelFactory.ConnectLocal())
@@ -152,6 +153,36 @@ using(var rmp = FrontpanelFactory.ConnectLocal(device: Device.WinctrlRmp32))
 Each detent of the knob's rings raises a pulse on the matching `LowerRingLeft`/`LowerRingRight`
 or `UpperRingLeft`/`UpperRingRight` control. Protocol notes are in
 [Winctrl/Rmp32/README.md](Winctrl/Rmp32/README.md).
+
+
+### Integrated Control Panel (ICP)
+
+`IcpState` holds the five lines of the F-16C's DED, and takes DCS-BIOS's `DED_L1` to `DED_L5`
+and their `DED_L1_FORMAT` to `DED_L5_FORMAT` as they are. An `i` in a format draws the
+character at the same position in inverse.
+
+```csharp
+using WwDevicesDotNet;
+using WwDevicesDotNet.Winctrl.Icp;
+
+using(var icp = FrontpanelFactory.ConnectLocal(device: Device.WinctrlIcp))
+{
+    icp.Reset();
+
+    var ded = new IcpState();
+    ded.Lines[0]   = " UHF  305.00  STPT a  1 ";
+    ded.Formats[0] = "      iiiiii            ";
+    ded.Lines[2]   = " VHF  123.35    3:01:10 ";
+    icp.UpdateDisplay(ded);
+
+    // Control.Com1, Control.List... or Control.Button7 for a key not identified yet
+    icp.ControlActivated += (s, e) => Console.WriteLine(e.ControlId);
+
+    Console.ReadLine();
+}
+```
+
+Protocol notes are in [Winctrl/Icp/README.md](Winctrl/Icp/README.md).
 
 
 

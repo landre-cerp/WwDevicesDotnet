@@ -171,6 +171,13 @@ namespace WwDevicesDotNet
             "32 RMP C", 0x4098, 0xBB85, Device.WinctrlRmp32, DeviceUser.NotApplicable, DeviceType.Rmp32
         );
 
+        /// <summary>
+        /// The identifier for a Winctrl ViperAce ICP.
+        /// </summary>
+        public static readonly DeviceIdentifier WinctrlIcpDevice = new DeviceIdentifier(
+            "ViperAce ICP", 0x4098, 0xBF06, Device.WinctrlIcp, DeviceUser.NotApplicable, DeviceType.F16Icp
+        );
+
 
         private static readonly DeviceIdentifier[] _AllSupportedDevices = new DeviceIdentifier[] {
             WinctrlMcduCaptainDevice,
@@ -202,6 +209,7 @@ namespace WwDevicesDotNet
             WinctrlRmp32LeftDevice,
             WinctrlRmp32RightDevice,
             WinctrlRmp32CentreDevice,
+            WinctrlIcpDevice,
         };
 
         /// <summary>
