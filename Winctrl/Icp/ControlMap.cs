@@ -5,7 +5,7 @@ namespace WwDevicesDotNet.Winctrl.Icp
 {
     /// <summary>
     /// Maps ICP controls to input report byte offsets and bit flags. The report is
-    /// 64 bytes: ID 0x01, then 34 buttons from byte 1.
+    /// 64 bytes: ID 0x01, 34 buttons from byte 1, four axes in bytes 6-13.
     /// </summary>
     static class ControlMap
     {

@@ -3,9 +3,10 @@
 F-16C Integrated Control Panel, with the DED on a monochrome pixel screen.
 
 > [!NOTE]
-> Not tested on hardware with this library. The protocol comes from
+> The display protocol comes from
 > [DCS Signal Converter](https://github.com/cbass2404/dcs-signal-converter) (Cory Bass),
-> where it was decoded from SimAppPro captures and flown on a real panel.
+> which decoded it from SimAppPro captures. The display, backlights and every control below
+> were then checked on an ICP with this library.
 
 ## USB Vendor and Product IDs
 
@@ -23,17 +24,54 @@ The command prefix is `06 BF`.
 
 34 buttons from byte 1: button N is bit N-1, LSB first.
 
-| Button | Key |
-| --- | --- |
-| 1 | COM 1 |
-| 2 | COM 2 |
-| 3 | IFF |
-| 4 | LIST |
-| 5 | A-A |
-| 6 | A-G |
+| Button | Key | `Control` |
+| --- | --- | --- |
+| 1 | COM 1 | `Com1` |
+| 2 | COM 2 | `Com2` |
+| 3 | IFF | `Iff` |
+| 4 | LIST | `List` |
+| 5 | A-A | `AA` |
+| 6 | A-G | `AG` |
+| 7 | 1 | `Digit1` |
+| 8 | 2 | `Digit2` |
+| 9 | 3 | `Digit3` |
+| 10 | RCL | `Rcl` |
+| 11 | 4 | `Digit4` |
+| 12 | 5 | `Digit5` |
+| 13 | 6 | `Digit6` |
+| 14 | ENTR | `Entr` |
+| 15 | 7 | `Digit7` |
+| 16 | 8 | `Digit8` |
+| 17 | 9 | `Digit9` |
+| 18 | 0 / M-SEL | `Digit0` |
+| 19 | up arrow of the two-way rocker | `Increment` |
+| 20 | down arrow of the two-way rocker | `Decrement` |
+| 22 | DCS up | `DcsUp` |
+| 23 | DCS right, SEQ | `DcsSeq` |
+| 24 | DCS down | `DcsDown` |
+| 25 | DCS left, RTN | `DcsRtn` |
+| 26 | DRIFT C/O switch up | `DriftCutOut` |
+| 27 | DRIFT C/O switch in the middle, NORM | `DriftNorm` |
+| 28 | DRIFT C/O switch down, WARN RESET, springs back | `WarnReset` |
+| 29 | WX | `Wx` |
+| 30 | FLIR rocker up | `FlirUp` |
+| 31 | FLIR rocker down | `FlirDown` |
+| 32 | GAIN / LVL / AUTO switch up | `Gain` |
+| 33 | GAIN / LVL / AUTO switch in the middle | `Lvl` |
+| 34 | GAIN / LVL / AUTO switch down | `Auto` |
 
-The others are reported as `Button<N>` until they are matched to a key. Buttons 27 and 34
-were seen held with nothing pressed: they are switch positions.
+Button 21 never fires. The two three-position switches hold the button of their position,
+except WARN RESET, which springs back to NORM.
+
+The four thumbwheels are 12-bit axes, `0x000` to `0xFFF`, little-endian. The library has no
+event for them, but their bytes are in the reports `InputReportReceived` gives:
+
+| Bytes | Thumbwheel |
+| --- | --- |
+| 6-7 | DEPR RET |
+| 8-9 | SYM |
+| 10-11 | CONT |
+| 12-13 | BRT |
 
 ## Illumination
 
