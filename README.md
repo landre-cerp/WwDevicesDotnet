@@ -206,7 +206,7 @@ using(var ufc = FrontpanelFactory.ConnectLocal(device: Device.WinctrlUfc2))
         Comm2 = "G",
     });
 
-    // Control.Ap, Control.Iff... or Control.Button1 for a key not identified yet
+    // Control.Ap, Control.Iff... or Control.Button27 for a control not identified yet
     ufc.ControlActivated += (s, e) => Console.WriteLine(e.ControlId);
 
     Console.ReadLine();

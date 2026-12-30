@@ -181,8 +181,15 @@ namespace WwDevicesDotNet
         /// <summary>
         /// The identifier for a Winctrl CarrierAce UFC 2 with its HUD control panel.
         /// </summary>
-        public static readonly DeviceIdentifier WinctrlUfc2Device = new DeviceIdentifier(
+        public static readonly DeviceIdentifier WinctrlUfc2HudDevice = new DeviceIdentifier(
             "CarrierAce UFC 2 + HUD", 0x4098, 0xBBDE, Device.WinctrlUfc2, DeviceUser.NotApplicable, DeviceType.FA18Ufc
+        );
+
+        /// <summary>
+        /// The identifier for a Winctrl CarrierAce UFC 2 alone.
+        /// </summary>
+        public static readonly DeviceIdentifier WinctrlUfc2Device = new DeviceIdentifier(
+            "CarrierAce UFC 2", 0x4098, 0xBBD0, Device.WinctrlUfc2, DeviceUser.NotApplicable, DeviceType.FA18Ufc
         );
 
 
@@ -217,6 +224,7 @@ namespace WwDevicesDotNet
             WinctrlRmp32RightDevice,
             WinctrlRmp32CentreDevice,
             WinctrlIcpDevice,
+            WinctrlUfc2HudDevice,
             WinctrlUfc2Device,
         };
 

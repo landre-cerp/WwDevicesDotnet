@@ -15,9 +15,10 @@ The Winctrl vendor ID is `0x4098`.
 | Device | Product ID |
 | --- | --- |
 | UFC 2 + HUD | 0xBBDE |
+| UFC 2 alone | 0xBBD0 |
 
 The first UFC + HUD (`0xBEDE`) differs only by its UFC prefix, `D0 BE`, and is not
-registered in this library. The product ID of a UFC 2 without the HUD panel is not known.
+registered in this library.
 
 ## Command Prefixes
 
@@ -32,14 +33,17 @@ One USB device, two parts:
 
 128 buttons in bytes 1-16: button N is bit N-1, LSB first.
 
-| Button | Key |
+| Button | Control |
 | --- | --- |
-| 20 | A/P |
-| 21 | IFF |
-| 22 | TCN |
-| 23 | ILS |
-| 24 | D/L |
-| 25 | BCN |
+| 1 | I/P |
+| 2-10 | 1-9 |
+| 11, 12, 13 | CLR, 0, ENT |
+| 14-18 | Option select 1-5 |
+| 19 | EMCON |
+| 20-26 | A/P, IFF, TCN, ILS, D/L, BCN, ON/OFF |
+| 27-32 | The two channel knobs, order not known |
+| 39-41 | ADF switch, order not known |
+| 65-83 | HUD panel, not matched |
 
 SimAppPro lists buttons 1-32 and 39-41 for the UFC and 65-83 for the HUD panel. Those not in
 the table are reported as `Button<N>` until they are matched to a key. Buttons 39, 65, 68, 71,

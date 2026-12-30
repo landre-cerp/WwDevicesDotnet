@@ -8,37 +8,37 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
     /// control panel below it. Values are the USB button number - 1.
     /// </summary>
     /// <remarks>
-    /// Only the six named keys are identified. The others are the numbers SimAppPro lists for
-    /// the two panels, and take the name of their key once somebody has matched them.
+    /// The names come from SimAppPro. The numbered ones are not matched to a control yet: the
+    /// two channel knobs (27-32), the ADF switch (39-41) and the HUD panel (65-83).
     /// </remarks>
     public enum Control
     {
-        Button1 = 0,
-        Button2 = 1,
-        Button3 = 2,
-        Button4 = 3,
-        Button5 = 4,
-        Button6 = 5,
-        Button7 = 6,
-        Button8 = 7,
-        Button9 = 8,
-        Button10 = 9,
-        Button11 = 10,
-        Button12 = 11,
-        Button13 = 12,
-        Button14 = 13,
-        Button15 = 14,
-        Button16 = 15,
-        Button17 = 16,
-        Button18 = 17,
-        Button19 = 18,
+        Ip = 0,   // 1
+        Digit1 = 1,   // 2
+        Digit2 = 2,   // 3
+        Digit3 = 3,   // 4
+        Digit4 = 4,   // 5
+        Digit5 = 5,   // 6
+        Digit6 = 6,   // 7
+        Digit7 = 7,   // 8
+        Digit8 = 8,   // 9
+        Digit9 = 9,   // 10
+        Clr = 10,   // 11
+        Digit0 = 11,   // 12
+        Ent = 12,   // 13
+        Option1 = 13,   // 14
+        Option2 = 14,   // 15
+        Option3 = 15,   // 16
+        Option4 = 16,   // 17
+        Option5 = 17,   // 18
+        Emcon = 18,   // 19
         Ap = 19,   // 20  A/P
         Iff = 20,   // 21  IFF
         Tcn = 21,   // 22  TCN
         Ils = 22,   // 23  ILS
         Dl = 23,   // 24  D/L
         Bcn = 24,   // 25  BCN
-        Button26 = 25,
+        OnOff = 25,   // 26
         Button27 = 26,
         Button28 = 27,
         Button29 = 28,

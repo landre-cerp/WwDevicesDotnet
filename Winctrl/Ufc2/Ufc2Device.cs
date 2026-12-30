@@ -7,8 +7,8 @@ using System;
 namespace WwDevicesDotNet.Winctrl.Ufc2
 {
     /// <summary>
-    /// Winctrl CarrierAce UFC 2 with its HUD control panel: one USB device (0xBBDE) holding
-    /// two parts, the UFC (D0 BB) and the HUD panel (0E BE). See README.md for the protocol.
+    /// Winctrl CarrierAce UFC 2 (0xBBD0). With its HUD control panel it is one USB device
+    /// (0xBBDE) holding two parts, the UFC (D0 BB) and the HUD panel (0E BE). See README.md for the protocol.
     /// </summary>
     public class Ufc2Device : BaseFrontpanelDevice<Control>
     {
@@ -74,7 +74,9 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
             lock(_WriteLock) {
                 SendBrightnessCommand(UfcPrefix, UfcPanelBacklight, panelBacklight);
                 SendBrightnessCommand(UfcPrefix, UfcLcdBacklight, lcdBacklight);
-                SendBrightnessCommand(HudPrefix, HudPanelBacklight, panelBacklight);
+                if(DeviceId.UsbProductId == SupportedDevices.WinctrlUfc2HudDevice.UsbProductId) {
+                    SendBrightnessCommand(HudPrefix, HudPanelBacklight, panelBacklight);
+                }
             }
         }
 
