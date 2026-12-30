@@ -27,6 +27,7 @@ This library supports the following Winctrl devices:
 - **Winctrl AGP32** (Airbus A320) - *clock/chrono panel, not an EFIS/autopilot panel: no speed/heading/altitude/course displays, but has clock, chronometer and elapsed-time displays*
 - **Winctrl RMP32** (Airbus A320 Radio Management Panel) - Left, Right and Centre configurations - *two 6-digit 7-segment displays (ACTIVE and STBY/CRS), 14 indicator LEDs, 21 buttons including a dual-ring knob*
 - **Winctrl ViperAce ICP** (F-16C Integrated Control Panel) - *DED of five lines of 24 characters, no indicator LEDs, 33 buttons and switch positions*
+- **Winctrl CarrierAce UFC 2** (F/A-18C Up Front Controller) - *scratchpad, five option windows and two COMM channels, no indicator LEDs; with or without the HUD panel, whose controls are not named yet*
 
 Each device can be connected via USB and is automatically detected by the library. Use `CduFactory.FindLocalDevices()` to enumerate connected CDU devices or `FrontpanelFactory.FindLocalDevices()` to enumerate connected front panel devices.
 
@@ -52,7 +53,7 @@ https://github.com/landre-cerp/WwDevicesDotnet/blob/main/ICdu.cs
 
 ### Working with Front Panel Devices
 
-To instantiate a front panel device (FCU, PAP-3, PDC-3N, AGP32, RMP32, ICP, etc.) call the `FrontpanelFactory` static:
+To instantiate a front panel device (FCU, PAP-3, PDC-3N, AGP32, RMP32, ICP, UFC 2, etc.) call the `FrontpanelFactory` static:
 
 ```
 using(var frontpanel = FrontpanelFactory.ConnectLocal())
@@ -183,6 +184,36 @@ using(var icp = FrontpanelFactory.ConnectLocal(device: Device.WinctrlIcp))
 ```
 
 Protocol notes are in [Winctrl/Icp/README.md](Winctrl/Icp/README.md).
+
+
+### Up Front Controller (UFC 2)
+
+`Ufc2State` has one property per field of the F/A-18C's UFC, and takes the texts DCS-BIOS
+sends as they are. The cues are booleans: true when DCS-BIOS sends `:`.
+
+```csharp
+using WwDevicesDotNet;
+using WwDevicesDotNet.Winctrl.Ufc2;
+
+using(var ufc = FrontpanelFactory.ConnectLocal(device: Device.WinctrlUfc2))
+{
+    ufc.Reset();
+    ufc.UpdateDisplay(new Ufc2State {
+        ScratchpadNumber = "305.000",
+        Option1 = "GRCV", Option1Cued = true,
+        Option2 = "SQCH",
+        Comm1 = "12",
+        Comm2 = "G",
+    });
+
+    // e.g. Control.Ap, Control.Comm1Right
+    ufc.ControlActivated += (s, e) => Console.WriteLine(e.ControlId);
+
+    Console.ReadLine();
+}
+```
+
+Protocol notes are in [Winctrl/Ufc2/README.md](Winctrl/Ufc2/README.md).
 
 
 

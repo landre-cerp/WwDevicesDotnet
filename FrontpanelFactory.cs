@@ -10,6 +10,7 @@ using WwDevicesDotNet.Winctrl.Pdc3nm;
 using WwDevicesDotNet.Winctrl.Agp32;
 using WwDevicesDotNet.Winctrl.Rmp32;
 using WwDevicesDotNet.Winctrl.Icp;
+using WwDevicesDotNet.Winctrl.Ufc2;
 
 namespace WwDevicesDotNet
 {
@@ -143,6 +144,11 @@ namespace WwDevicesDotNet
                             var icp = new IcpDevice(hidDevice, deviceId);
                             icp.Initialise();
                             result = icp;
+                            break;
+                        case Device.WinctrlUfc2:
+                            var ufc2 = new Ufc2Device(hidDevice, deviceId);
+                            ufc2.Initialise();
+                            result = ufc2;
                             break;
                     }
                 }

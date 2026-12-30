@@ -65,12 +65,17 @@ namespace WwDevicesDotNet.Winctrl
         }
 
         /// <summary>
+        /// The shortest output report, in bytes, that the device has to accept.
+        /// </summary>
+        protected virtual int MinimumOutputReportLength => 64;
+
+        /// <summary>
         /// Initializes the device connection and starts reading input.
         /// </summary>
         public void Initialise()
         {
             var maxOutputReportLength = _HidDevice.GetMaxOutputReportLength();
-            if(maxOutputReportLength < 64) {
+            if(maxOutputReportLength < MinimumOutputReportLength) {
                 throw new WwDeviceException(
                     $"HID device {_HidDevice} reported an invalid max output report length of {maxOutputReportLength}"
                 );
