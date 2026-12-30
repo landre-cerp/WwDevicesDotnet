@@ -122,12 +122,14 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
 
             text = text ?? "";
             for(var i = 0; i < OptionCells && i < text.Length; ++i) {
-                Light(buffer, cueBit + 1 + i * 16, _Alphanumeric, AlphanumericGlyph(text[i].ToString()));
+                Light(buffer, cueBit + 1 + i * 16, _Alphanumeric, Lookup(_AlphanumericGlyphs, text[i].ToString()));
             }
         }
 
         /// <summary>
-        /// Finds the glyph for everything one 16-segment cell has to show, which can be two characters.
+        /// Finds the glyph for everything a scratchpad string or a COMM channel has to show in its
+        /// single cell, which can be two characters. A lone digit sits in the right half there, and
+        /// in the left half in an option window.
         /// </summary>
         static ushort AlphanumericGlyph(string text)
         {
@@ -139,6 +141,8 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
             // DCS-BIOS sends the scratchpad's long dash as two dashes. Its glyph is named "_".
             if(text == "--") {
                 text = "_";
+            } else if(text == "<>") {
+                text = "d";     // and a triangle as this
             } else if(int.TryParse(text, out var number) && number >= 10 && number <= 20) {
                 text = (number == 20 ? "~" : "`") + text[text.Length - 1];
             }
@@ -149,8 +153,8 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
 
         static ushort Lookup(Dictionary<string, ushort> glyphs, string key)
         {
-            // The lower case set is incomplete, so capitals come first.
-            return glyphs.TryGetValue(key.ToUpperInvariant(), out var glyph) || glyphs.TryGetValue(key, out glyph)
+            // The Hornet's lower case letters are codes for symbols, not small letters.
+            return glyphs.TryGetValue(key, out var glyph) || glyphs.TryGetValue(key.ToUpperInvariant(), out glyph)
                 ? glyph
                 : (ushort)0;
         }

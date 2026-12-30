@@ -6,6 +6,7 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
     /// <summary>
     /// Display state for the UFC 2, laid out like the F/A-18C's UFC. Null or empty blanks a
     /// field, and a character the display cannot draw is blank.
+    /// Write letters as capitals: the F/A-18C uses most lower case ones as codes for symbols.
     /// </summary>
     public class Ufc2State : IFrontpanelState
     {
