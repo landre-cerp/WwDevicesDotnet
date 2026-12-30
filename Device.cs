@@ -65,5 +65,10 @@ namespace WwDevicesDotNet
         /// A Winctrl 32 RMP (Radio Management Panel).
         /// </summary>
         WinctrlRmp32,
+
+        /// <summary>
+        /// A Winctrl ViperAce ICP (F-16C Integrated Control Panel, with the DED).
+        /// </summary>
+        WinctrlIcp,
     }
 }

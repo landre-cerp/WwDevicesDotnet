@@ -31,6 +31,7 @@ need to substitute references to `{CP}` with the appropriate two-byte code.
 | PFP-4   | 34 bb |
 | AGP32   | 80 bb |
 | RMP32   | 82 bb |
+| ICP     | 06 bf |
 
 It's only a sample of two so far, but it is interesting that the CPs look similar
 to the USB products IDs, and also that the interval between the MCDU and PFP-7 CPs
