@@ -172,6 +172,13 @@ namespace WwDevicesDotNet
         );
 
         /// <summary>
+        /// The identifier for a Winctrl ViperAce ICP.
+        /// </summary>
+        public static readonly DeviceIdentifier WinctrlIcpDevice = new DeviceIdentifier(
+            "ViperAce ICP", 0x4098, 0xBF06, Device.WinctrlIcp, DeviceUser.NotApplicable, DeviceType.F16Icp
+        );
+
+        /// <summary>
         /// The identifier for a Winctrl CarrierAce UFC 2 with its HUD control panel.
         /// </summary>
         public static readonly DeviceIdentifier WinctrlUfc2Device = new DeviceIdentifier(
@@ -209,6 +216,7 @@ namespace WwDevicesDotNet
             WinctrlRmp32LeftDevice,
             WinctrlRmp32RightDevice,
             WinctrlRmp32CentreDevice,
+            WinctrlIcpDevice,
             WinctrlUfc2Device,
         };
 

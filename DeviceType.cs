@@ -31,6 +31,8 @@ namespace WwDevicesDotNet
 
         Rmp32,
 
+        F16Icp,
+
         FA18Ufc,
     }
 }

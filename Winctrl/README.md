@@ -31,6 +31,7 @@ need to substitute references to `{CP}` with the appropriate two-byte code.
 | PFP-4   | 34 bb |
 | AGP32   | 80 bb |
 | RMP32   | 82 bb |
+| ICP     | 06 bf |
 | UFC 2   | d0 bb |
 
 It's only a sample of two so far, but it is interesting that the CPs look similar

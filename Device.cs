@@ -67,6 +67,11 @@ namespace WwDevicesDotNet
         WinctrlRmp32,
 
         /// <summary>
+        /// A Winctrl ViperAce ICP (F-16C Integrated Control Panel, with the DED).
+        /// </summary>
+        WinctrlIcp,
+
+        /// <summary>
         /// A Winctrl CarrierAce UFC 2 (F/A-18C Up Front Controller) with its HUD control panel.
         /// </summary>
         WinctrlUfc2,
