@@ -65,6 +65,9 @@ See the [shared Illumination notes](../README.md#illumination). There are no ind
 | D0 BB | 01 | Display backlight: at 0 the display cannot be read |
 | 0E BE | 01 | HUD panel backlight (there is no type 00) |
 
+Types 02 to 0F do nothing visible on a UFC 2 alone. SimAppPro 1 has hidden sliders named LCD0 to
+LCD7 for types 08 to 0F, which it also saves in the panel's flash. That write was not tried.
+
 ## Display
 
 A 96-byte segment buffer, written four bytes at a time:
