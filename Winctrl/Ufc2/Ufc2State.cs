@@ -12,7 +12,7 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
         /// <summary>First mark left of the scratchpad number, one cell.</summary>
         public string ScratchpadString1 { get; set; }
 
-        /// <summary>Second mark left of the scratchpad number, one cell. "--" draws an underscore.</summary>
+        /// <summary>Second mark left of the scratchpad number, one cell. "--" draws a dash across the whole cell.</summary>
         public string ScratchpadString2 { get; set; }
 
         /// <summary>

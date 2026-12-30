@@ -4,8 +4,9 @@
 namespace WwDevicesDotNet.Winctrl.Ufc2
 {
     /// <summary>
-    /// Maps UFC 2 controls to input report byte offsets and bit flags. The report is
-    /// 33 bytes: ID 0x01, 128 buttons in bytes 1-16, then the axes.
+    /// Maps UFC 2 controls to input report byte offsets and bit flags. With the HUD
+    /// panel the report is 33 bytes: ID 0x01, 128 buttons in bytes 1-16, then the axes. Without
+    /// it, 17 bytes: 48 buttons in bytes 1-6, then the axes.
     /// </summary>
     static class ControlMap
     {

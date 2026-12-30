@@ -3,10 +3,10 @@
 F/A-18C Up Front Controller with the HUD control panel below it.
 
 > [!NOTE]
-> Not tested on hardware with this library. The protocol comes from
+> The UFC 2 alone was tested with this library: display, backlights and every key. The version
+> with the HUD panel was not, and its HUD controls are not matched yet. The protocol comes from
 > [DCS Signal Converter](https://github.com/cbass2404/dcs-signal-converter) (Cory Bass),
-> which decoded it on the first UFC; a UFC 2 owner confirmed its display, backlights and
-> the six named keys. SimAppPro also uses the first UFC's segment map for the UFC 2.
+> which decoded it on the first UFC.
 
 ## USB Vendor and Product IDs
 
@@ -29,9 +29,14 @@ One USB device, two parts:
 | UFC 2 | D0 BB |
 | HUD panel | 0E BE |
 
-## Input report (33 bytes, report ID 01)
+## Input report (report ID 01)
 
-128 buttons in bytes 1-16: button N is bit N-1, LSB first.
+| Device | Length | Buttons | Axes |
+| --- | --- | --- | --- |
+| UFC 2 + HUD | 33 bytes | 128, bytes 1-16 | the rest |
+| UFC 2 alone | 17 bytes | 48, bytes 1-6 | bytes 7-16, five 16-bit little-endian values |
+
+Button N is bit N-1, LSB first.
 
 | Button | Control |
 | --- | --- |
@@ -41,14 +46,14 @@ One USB device, two parts:
 | 14-18 | Option select 1-5 |
 | 19 | EMCON |
 | 20-26 | A/P, IFF, TCN, ILS, D/L, BCN, ON/OFF |
-| 27-32 | The two channel knobs, order not known |
-| 39-41 | ADF switch, order not known |
+| 27, 28, 29 | COMM 1 knob: left, right, pull |
+| 30, 31, 32 | COMM 2 knob: left, right, pull |
+| 39, 40, 41 | ADF switch: 1, OFF, 2 |
 | 65-83 | HUD panel, not matched |
 
-SimAppPro lists buttons 1-32 and 39-41 for the UFC and 65-83 for the HUD panel. Those not in
-the table are reported as `Button<N>` until they are matched to a key. Buttons 39, 65, 68, 71,
-73, 75, 79 and 82 were seen held with nothing pressed: they are switch positions. The axes
-are not decoded, `InputReportReceived` gives the first 25 bytes of each report.
+The HUD panel's buttons are reported as `Button<N>` until they are matched to a control. Buttons
+65, 68, 71, 73, 75, 79 and 82 were seen held with nothing pressed: they are switch positions.
+The axes are not decoded, `InputReportReceived` gives the first 25 bytes of each report.
 
 ## Illumination
 
@@ -71,6 +76,9 @@ A 96-byte segment buffer, written four bytes at a time:
 `group` goes from `00` to `17` (hex) and covers bytes `group * 4` onwards. The panel does not
 acknowledge these writes, and keeps its display when the host goes away. Only the groups that
 changed are sent, all of them on the first update and on `Reset()`.
+
+On a UFC 2 alone, 1717 updates in 8 seconds, as fast as the library sends them, neither froze the
+display nor lost the last one. Its limit is higher and was not looked for.
 
 The buffer holds segments, not characters:
 

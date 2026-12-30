@@ -136,7 +136,7 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
                 return 0;
             }
 
-            // DCS-BIOS sends the scratchpad's underscore as two dashes.
+            // DCS-BIOS sends the scratchpad's long dash as two dashes. Its glyph is named "_".
             if(text == "--") {
                 text = "_";
             } else if(int.TryParse(text, out var number) && number >= 10 && number <= 20) {

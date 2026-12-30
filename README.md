@@ -27,7 +27,7 @@ This library supports the following Winctrl devices:
 - **Winctrl AGP32** (Airbus A320) - *clock/chrono panel, not an EFIS/autopilot panel: no speed/heading/altitude/course displays, but has clock, chronometer and elapsed-time displays*
 - **Winctrl RMP32** (Airbus A320 Radio Management Panel) - Left, Right and Centre configurations - *two 6-digit 7-segment displays (ACTIVE and STBY/CRS), 14 indicator LEDs, 21 buttons including a dual-ring knob*
 - **Winctrl ViperAce ICP** (F-16C Integrated Control Panel) - *DED of five lines of 24 characters, no indicator LEDs, 33 buttons and switch positions*
-- **Winctrl CarrierAce UFC 2 + HUD** (F/A-18C Up Front Controller) - *scratchpad, five option windows and two COMM channels, no indicator LEDs; not yet tested on hardware with this library*
+- **Winctrl CarrierAce UFC 2** (F/A-18C Up Front Controller) - *scratchpad, five option windows and two COMM channels, no indicator LEDs; with or without the HUD panel, whose controls are not named yet*
 
 Each device can be connected via USB and is automatically detected by the library. Use `CduFactory.FindLocalDevices()` to enumerate connected CDU devices or `FrontpanelFactory.FindLocalDevices()` to enumerate connected front panel devices.
 
@@ -206,7 +206,7 @@ using(var ufc = FrontpanelFactory.ConnectLocal(device: Device.WinctrlUfc2))
         Comm2 = "G",
     });
 
-    // Control.Ap, Control.Iff... or Control.Button27 for a control not identified yet
+    // e.g. Control.Ap, Control.Comm1Right
     ufc.ControlActivated += (s, e) => Console.WriteLine(e.ControlId);
 
     Console.ReadLine();

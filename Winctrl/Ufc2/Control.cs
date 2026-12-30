@@ -8,8 +8,8 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
     /// control panel below it. Values are the USB button number - 1.
     /// </summary>
     /// <remarks>
-    /// The names come from SimAppPro. The numbered ones are not matched to a control yet: the
-    /// two channel knobs (27-32), the ADF switch (39-41) and the HUD panel (65-83).
+    /// The HUD panel's controls (65-83) keep their number until they are matched, and are only
+    /// reported by a UFC 2 that has that panel.
     /// </remarks>
     public enum Control
     {
@@ -39,16 +39,16 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
         Dl = 23,   // 24  D/L
         Bcn = 24,   // 25  BCN
         OnOff = 25,   // 26
-        Button27 = 26,
-        Button28 = 27,
-        Button29 = 28,
-        Button30 = 29,
-        Button31 = 30,
-        Button32 = 31,
+        Comm1Left = 26,   // 27  COMM 1 knob, one step left
+        Comm1Right = 27,   // 28  COMM 1 knob, one step right
+        Comm1Pull = 28,   // 29  COMM 1 knob pulled
+        Comm2Left = 29,   // 30  COMM 2 knob, one step left
+        Comm2Right = 30,   // 31  COMM 2 knob, one step right
+        Comm2Pull = 31,   // 32  COMM 2 knob pulled
 
-        Button39 = 38,
-        Button40 = 39,
-        Button41 = 40,
+        Adf1 = 38,   // 39  ADF switch at 1
+        AdfOff = 39,   // 40  ADF switch at OFF
+        Adf2 = 40,   // 41  ADF switch at 2
 
         // HUD control panel
         Button65 = 64,

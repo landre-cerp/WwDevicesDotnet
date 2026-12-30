@@ -19,6 +19,9 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
         const byte UfcLcdBacklight = 0x01;
         const byte HudPanelBacklight = 0x01;    // the HUD panel has no index 0
 
+        // Without the HUD panel the report is shorter: the axes sit where its buttons would be.
+        const Control FirstHudControl = Control.Button65;
+
         const byte CmdSetLcds = 0x4C;
         const int GroupLength = 4;
 
@@ -32,9 +35,10 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
         /// <inheritdoc/>
         public override IFrontpanelCapabilities Capabilities { get; } = new Ufc2Capabilities();
 
+        bool HasHudPanel => DeviceId.UsbProductId == SupportedDevices.WinctrlUfc2HudDevice.UsbProductId;
+
         /// <inheritdoc/>
-        // Everything sent here is 14 bytes, the longest report the first UFC accepts. What the
-        // UFC 2 declares is not known.
+        // The longest report the UFC 2 accepts is 14 bytes, and everything sent here is that long.
         protected override int MinimumOutputReportLength => 14;
 
         public Ufc2Device(HidDevice hidDevice, DeviceIdentifier deviceId)
@@ -53,7 +57,7 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
         {
             foreach(Control control in Enum.GetValues(typeof(Control))) {
                 var (mapFlag, mapOffset) = ControlMap.InputReport01FlagAndOffset(control);
-                if(mapOffset == offset && mapFlag == flag) {
+                if(mapOffset == offset && mapFlag == flag && (HasHudPanel || control < FirstHudControl)) {
                     return control;
                 }
             }
@@ -74,7 +78,7 @@ namespace WwDevicesDotNet.Winctrl.Ufc2
             lock(_WriteLock) {
                 SendBrightnessCommand(UfcPrefix, UfcPanelBacklight, panelBacklight);
                 SendBrightnessCommand(UfcPrefix, UfcLcdBacklight, lcdBacklight);
-                if(DeviceId.UsbProductId == SupportedDevices.WinctrlUfc2HudDevice.UsbProductId) {
+                if(HasHudPanel) {
                     SendBrightnessCommand(HudPrefix, HudPanelBacklight, panelBacklight);
                 }
             }
